@@ -11,11 +11,8 @@
     (type*)allocateObject(sizeof(type), objectType)
 
 static Obj* allocateObject(size_t size, ObjType type) {
-  Obj* object = (Obj*)reaallocateObjecllocate(NULL, 0, size);
-  object->type = type;
-  object->isMarked = false;
-
-  object->next = vm.objects;
+  Obj* object = (Obj*)reallocate(NULL, 0, size);
+  object->header = (uint64_t)vm.objects | (uint64_t)type << 56;
   vm.objects = object;
 
 #ifdef DEBUG_LOG_GC

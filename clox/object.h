@@ -5,7 +5,7 @@
 #include "chunk.h"
 #include "value.h"
 
-#define OBJ_TYPE(value)        (AS_OBJ(value)->type)
+#define OBJ_TYPE(value)        (objType(AS_OBJ(value)))
 
 #define IS_CLOSURE(value)      isObjType(value, OBJ_CLOSURE)
 #define IS_FUNCTION(value)     isObjType(value, OBJ_FUNCTION)
@@ -28,10 +28,30 @@ typedef enum {
 } ObjType;
 
 struct Obj {
-  ObjType type;
-  bool isMarked;
-  struct Obj* next;
+  uint64_t header;
 };
+
+static inline ObjType objType(Obj* object) {
+  return (ObjType)((object->header >> 56) & 0xff);
+}
+
+static inline bool isMarked(Obj* object) {
+  return (bool)((object->header >> 48) & 0x01);
+}
+
+static inline Obj* objNext(Obj* object) {
+  return (Obj*)(object->header & 0x0000ffffffffffff);
+}
+
+static inline void setIsMarked(Obj* object, bool marked) {
+  object->header = (object->header & 0xff00ffffffffffff) |
+      ((uint64_t)marked << 48);
+}
+
+static inline void setObjNext(Obj* object, Obj* next) {
+  object->header = (object->header & 0xffff000000000000) |
+      (uint64_t)next;
+}
 
 typedef struct {
   Obj obj;
@@ -55,12 +75,13 @@ struct ObjString {
   uint32_t hash;
 };
 
-typedef struct ObjUpvalue {
+typedef struct ObjUpvalue ObjUpvalue;
+struct ObjUpvalue {
   Obj obj;
   Value* location;
   Value closed;
-  struct ObjUpvalue* next;
-} ObjUpvalue;
+  ObjUpvalue* next;
+};
 
 typedef struct {
   Obj obj;
@@ -78,7 +99,7 @@ ObjUpvalue* newUpvalue(Value* slot);
 void printObject(Value value);
 
 static inline bool isObjType(Value value, ObjType type) {
-  return IS_OBJ(value) && AS_OBJ(value)->type == type;
+  return IS_OBJ(value) && objType(AS_OBJ(value)) == type;
 }
 
 #endif
