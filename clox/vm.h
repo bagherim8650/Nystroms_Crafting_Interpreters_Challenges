@@ -28,6 +28,7 @@ typedef struct {
   size_t bytesAllocated;
   size_t nextGC;
 	Obj* objects;
+	bool markValue;
   int grayCount;
   int grayCapacity;
   Obj** grayStack;

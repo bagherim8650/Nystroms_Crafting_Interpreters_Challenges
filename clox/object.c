@@ -11,9 +11,9 @@
     (type*)allocateObject(sizeof(type), objectType)
 
 static Obj* allocateObject(size_t size, ObjType type) {
-  Obj* object = (Obj*)reaallocateObjecllocate(NULL, 0, size);
+  Obj* object = (Obj*)reallocate(NULL, 0, size);
   object->type = type;
-  object->isMarked = false;
+  object->isMarked = !vm.markValue;
 
   object->next = vm.objects;
   vm.objects = object;
